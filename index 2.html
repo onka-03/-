@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シフト作成ツール</title>
+<style>
+
+body{
+font-family:sans-serif;
+background:#f5f5f5;
+padding:15px;
+}
+
+h1{
+text-align:center;
+}
+
+.staff{
+background:white;
+padding:10px;
+margin-bottom:10px;
+border-radius:8px;
+}
+
+input{
+width:100%;
+padding:8px;
+margin:5px 0;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+font-size:16px;
+border:none;
+border-radius:6px;
+background:#007aff;
+color:white;
+}
+
+table{
+border-collapse:collapse;
+width:100%;
+margin-top:20px;
+background:white;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:6px;
+text-align:center;
+}
+
+</style>
+</head>
+<body>
+<h1>シフト作成ツール</h1>
+<div id="staffArea"></div>
+<div id="result"></div>
+<script>
+
+function addStaff(){
+
+let div=document.createElement("div")
+div.className="staff"
+
+div.innerHTML=`
+名前
+<input class="name">
+
+開始時間
+<input type="time" class="start">
+
+終了時間
+<input type="time" class="end">
+`
+
+document.getElementById("staffArea").appendChild(div)
+
+}
+
+function toMin(t){
+let p=t.split(":")
+return p[0]*60 + parseInt(p[1])
+}
+
+function createShift(){
+
+let names=document.querySelectorAll(".name")
+let starts=document.querySelectorAll(".start")
+let ends=document.querySelectorAll(".end")
+
+let staff=[]
+
+for(let i=0;i<names.length;i++){
+
+if(names[i].value && starts[i].value && ends[i].value){
+
+staff.push({
+name:names[i].value,
+start:starts[i].value,
+end:ends[i].value
+})
+
+}
+
+}
+
+if(staff.length==0){
+alert("スタッフを入力してください")
+return
+}
+
+let start=1440
+let end=0
+
+staff.forEach(s=>{
+start=Math.min(start,toMin(s.start))
+end=Math.max(end,toMin(s.end))
+})
+
+let times=[]
+
+for(let t=start;t<end;t+=30){
+
+let h=Math.floor(t/60)
+let m=t%60
+
+times.push(("0"+h).slice(-2)+":"+(m==0?"00":"30"))
+
+}
+
+let html="<table>"
+
+html+="<tr><th>時間</th>"
+
+staff.forEach(s=>{
+html+="<th>"+s.name+"</th>"
+})
+
+html+="</tr>"
+
+times.forEach(time=>{
+
+let tm=toMin(time)
+
+html+="<tr>"
+html+="<td>"+time+"</td>"
+
+staff.forEach(s=>{
+
+if(toMin(s.start)<=tm && toMin(s.end)>tm){
+
+html+="<td>◯</td>"
+
+}else{
+
+html+="<td></td>"
+
+}
+
+})
+
+html+="</tr>"
+
+})
+
+html+="</table>"
+
+document.getElementById("result").innerHTML=html
+
+}
+
+addStaff()
+addStaff()
+addStaff()
+
+</script>
+</body>
+</html>
+:::
